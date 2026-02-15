@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kishan Kumar - Premium 30 Day Discipline Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #141E30, #243B55);
+  color: white;
+}
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+h1 {
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.card {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+.progress-bar {
+  height: 18px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#00F260,#0575E6);
+  transition: 0.4s ease;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+button {
+  flex: 1 1 48%;
+  padding: 10px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.habit-btn {
+  background: rgba(255,255,255,0.15);
+  color: white;
+}
+.habit-btn.active {
+  background: linear-gradient(90deg,#00F260,#0575E6);
+  transform: scale(1.05);
+}
+.reset-btn {
+  width: 100%;
+  background: linear-gradient(90deg,#ff416c,#ff4b2b);
+  color: white;
+  font-weight: bold;
+  border-radius: 15px;
+  padding: 12px;
+}
+.day-title {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🔥 Kishan Kumar's Premium Discipline Tracker</h1>
+
+<div class="card">
+<h3>Overall Progress: <span id="progressText">0%</span></h3>
+<div class="progress-bar">
+<div class="progress-fill" id="progressFill"></div>
+</div>
+</div>
+
+<div id="daysContainer"></div>
+
+<div class="card">
+<button class="reset-btn" onclick="resetAll()">🔄 Reset All Progress</button>
+</div>
+
+</div>
+
+<script>
+const habits = [
+  {name:"No Smoking", icon:"🚭"},
+  {name:"No Porn", icon:"🚫"},
+  {name:"Workout", icon:"🏋️"},
+  {name:"Phone Control", icon:"📵"},
+  {name:"Sleep 7+ hrs", icon:"😴"}
+];
+
+let data = JSON.parse(localStorage.getItem("kishanHabitData")) || 
+  Array.from({length: 30}, () => Array(habits.length).fill(false));
+
+function saveData() {
+  localStorage.setItem("kishanHabitData", JSON.stringify(data));
+}
+
+function toggleHabit(day, habit) {
+  data[day][habit] = !data[day][habit];
+  saveData();
+  render();
+}
+
+function resetAll() {
+  data = Array.from({length: 30}, () => Array(habits.length).fill(false));
+  saveData();
+  render();
+}
+
+function calculateProgress() {
+  let total = data.flat().filter(Boolean).length;
+  let possible = 30 * habits.length;
+  return Math.round((total / possible) * 100);
+}
+
+function render() {
+  const container = document.getElementById("daysContainer");
+  container.innerHTML = "";
+
+  data.forEach((dayData, dayIndex) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("div");
+    title.className = "day-title";
+    title.textContent = "Day " + (dayIndex + 1);
+    card.appendChild(title);
+
+    const grid = document.createElement("div");
+    grid.className = "grid";
+
+    habits.forEach((habit, habitIndex) => {
+      const btn = document.createElement("button");
+      btn.className = "habit-btn" + (dayData[habitIndex] ? " active" : "");
+      btn.innerHTML = habit.icon + " " + habit.name;
+      btn.onclick = () => toggleHabit(dayIndex, habitIndex);
+      grid.appendChild(btn);
+    });
+
+    card.appendChild(grid);
+    container.appendChild(card);
+  });
+
+  const progress = calculateProgress();
+  document.getElementById("progressText").textContent = progress + "%";
+  document.getElementById("progressFill").style.width = progress + "%";
+}
+
+render();
+</script>
+</body>
+</html>
